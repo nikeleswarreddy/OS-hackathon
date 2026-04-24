@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux Boot Sequence Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="header">
+    <div class="header-inner">
+      <h1>Linux Boot Sequence Visualizer</h1>
+      <p class="tagline">
+        Step through firmware, bootloader, kernel, and init — compare how
+        <strong>systemd</strong>, <strong>SysV init</strong>, and <strong>Upstart</strong> take over after the kernel.
+      </p>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="controls" aria-label="Init system and playback">
+      <div class="init-toggle" role="group" aria-label="Init system">
+        <span class="init-label">Init system</span>
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-init="systemd" aria-pressed="true">systemd</button>
+          <button type="button" class="seg-btn" data-init="sysv" aria-pressed="false">SysV</button>
+          <button type="button" class="seg-btn" data-init="upstart" aria-pressed="false">Upstart</button>
+        </div>
+      </div>
+
+      <div class="timing-source" role="group" aria-label="Boot timing data source">
+        <span class="init-label">Timing</span>
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-timing-mode="simulated" aria-pressed="true" title="Durations from project data (simulated)">Simulated</button>
+          <button type="button" class="seg-btn" data-timing-mode="real" aria-pressed="false" title="Sample timings from a real Linux boot (not this machine)">Real sample</button>
+        </div>
+      </div>
+
+      <div class="playback">
+        <button type="button" class="btn btn-ghost" id="btn-reset" title="Back to start">Reset</button>
+        <button type="button" class="btn btn-ghost" id="btn-prev" title="Previous step">◀ Prev</button>
+        <button type="button" class="btn btn-primary" id="btn-next" title="Next step">Next ▶</button>
+        <button type="button" class="btn btn-accent" id="btn-play" aria-pressed="false" title="Auto-advance">Play</button>
+        <label class="speed">
+          <span class="sr-only">Auto-advance delay</span>
+          <select id="speed" title="Seconds per step">
+            <option value="1.2">1.2s</option>
+            <option value="1.8" selected>1.8s</option>
+            <option value="2.5">2.5s</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar"></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="diagram" aria-live="polite">
+        <div class="diagram-card" id="diagram-card">
+          <span class="phase-badge" id="phase-badge">Phase</span>
+          <h2 class="step-title" id="step-title">—</h2>
+          <p class="step-summary" id="step-summary"></p>
+          <div class="step-meta">
+            <span class="meta-pill" id="meta-component"></span>
+            <span class="meta-pill subtle" id="meta-pid"></span>
+            <span class="meta-pill subtle" id="meta-time"></span>
+          </div>
+        </div>
+        <div class="mini-legend" id="mini-legend"></div>
+
+        <div class="timing-panel" aria-labelledby="timing-heading">
+          <h3 class="panel-heading" id="timing-heading">Boot timing</h3>
+          <p class="panel-note" id="timing-note"></p>
+          <div class="timing-bar" id="timing-bar" role="img" aria-label="Boot time breakdown by step"></div>
+          <p class="timing-detail" id="timing-detail" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="timeline-wrap">
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+    </div>
+
+    <section class="viz-extra" aria-label="Dependency graph and systemd-analyze">
+      <div class="graph-panel">
+        <div class="graph-panel-head">
+          <div>
+            <h3 class="panel-heading" id="graph-title">Dependency graph</h3>
+            <p class="panel-note" id="graph-caption"></p>
+          </div>
+          <div class="graph-toolbar" role="group" aria-label="Export graph">
+            <button type="button" class="btn btn-ghost btn-compact" id="btn-export-svg" title="Download dependency graph as SVG">Export SVG</button>
+            <button type="button" class="btn btn-ghost btn-compact" id="btn-export-png" title="Download dependency graph as PNG image">Export PNG</button>
+          </div>
+        </div>
+        <div class="graph-svg-host" id="graph-svg-host"></div>
+      </div>
+
+      <div class="analyze-panel" aria-labelledby="analyze-title">
+        <h3 class="panel-heading" id="analyze-title">systemd-analyze</h3>
+        <p class="panel-note" id="analyze-note"></p>
+        <pre class="analyze-pre" id="analyze-pre" role="region" aria-label="systemd-analyze sample output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Educational visualizer — typical server/desktop flows; real systems vary by distro, firmware, and configuration.
+    </p>
+    <p class="footer-keys">
+      Keyboard: <kbd>←</kbd> <kbd>→</kbd> step · <kbd>Space</kbd> play/pause · <kbd>1</kbd>–<kbd>3</kbd> init. Use Simulated / Real sample to switch timing data for the bar and timeline.
+    </p>
+  </footer>
+
+  <script src="boot-sequences.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
